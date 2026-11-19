@@ -110,6 +110,27 @@ class FamousPassagePageTest extends FastDatabaseTestCase
             ->assertSee('Nevezetes szentírási szakaszok</a>', false);
     }
 
+    public function test_homepage_links_every_published_passage_by_its_searched_name(): void
+    {
+        FamousPassage::factory()->create();
+        FamousPassage::factory()->inactive()->create(['slug' => 'piszkozat', 'name' => 'Piszkozat szakasz']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Nevezetes szentírási szakaszok</h2>', false)
+            ->assertSee('<a href="'.route('famousPassages.show', 'a-hetedik-nap').'" style="color: #4a5568;">A hetedik nap – Isten megpihen</a> <span class="text-muted">(Ter 2)</span>', false)
+            ->assertDontSee('Piszkozat szakasz');
+    }
+
+    public function test_homepage_has_no_passage_tile_without_published_passages(): void
+    {
+        FamousPassage::factory()->inactive()->create();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('Nevezetes szentírási szakaszok</h2>', false);
+    }
+
     public function test_sitemap_lists_active_passages(): void
     {
         FamousPassage::factory()->create();

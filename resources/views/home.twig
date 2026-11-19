@@ -122,6 +122,27 @@
                 </div>
             </div>
         </div>
+
+        {% if famousPassages is not empty %}
+        <!-- Famous passages: links named the way people search for them -->
+        <div class="row g-3 mt-1">
+            <div class="col-12">
+                <section class="card border-0" style="background-color: #f8f7f4;" aria-labelledby="famous-passages-heading">
+                    <div class="card-header border-0 d-flex justify-content-between align-items-center" style="background-color: #f0ede8; color: #6b6560;">
+                        <h2 id="famous-passages-heading" class="h6 mb-0 fw-normal"><i class="bi-bookmark-star me-2"></i>Nevezetes szentírási szakaszok</h2>
+                        <a href="{{ route('famousPassages.index') }}" class="small text-nowrap" style="color: #6b6560;">Összes szakasz <i class="bi bi-chevron-right"></i></a>
+                    </div>
+                    <div class="card-body py-2">
+                        <ul class="list-unstyled row row-cols-1 row-cols-md-2 row-cols-xl-3 g-1 mb-0 small">
+                            {% for passage in famousPassages %}
+                                <li class="col"><a href="{{ route('famousPassages.show', passage) }}" style="color: #4a5568;">{{ passage.displayName() }}</a> <span class="text-muted">({{ passage.reference }})</span></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </section>
+            </div>
+        </div>
+        {% endif %}
     </div>
 {% endblock %}
 

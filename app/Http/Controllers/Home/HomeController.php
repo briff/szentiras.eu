@@ -6,6 +6,7 @@ use Illuminate\Support\Carbon;
 use SzentirasHu\Http\Controllers\Controller;
 use SzentirasHu\Data\Repository\TranslationRepository;
 use SzentirasHu\Models\DailyReading;
+use SzentirasHu\Models\FamousPassage;
 
 /**
  *
@@ -32,6 +33,7 @@ class HomeController extends Controller
             'hideLeftColumn' => true,
             'defaultTranslationPath' => '/'.config('settings.defaultTranslationAbbrev'),
             'todayDailyReading' => ($todayReading && $todayReading->isAvailable()) ? $todayReading : null,
+            'famousPassages' => FamousPassage::query()->active()->get(['id', 'slug', 'name', 'alternative_names', 'reference']),
         ]);
     }
 
