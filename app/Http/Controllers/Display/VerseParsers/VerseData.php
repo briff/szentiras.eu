@@ -68,6 +68,8 @@ class VerseData
 
     /**
      * Get the verse text with headings formatted according to headingType.
+     * The parts are separate records (paragraphs, lines), so a space separates two parts
+     * when neither brings its own: "…zsoltára.</i> Az Úr", not "…zsoltára.</i>Az Úr".
      *
      * @param string|null $headingType One of: null (default = plain), 'plain', 'markdown', 'none'
      * @return string
@@ -77,29 +79,32 @@ class VerseData
         if ($headingType === null) {
             $headingType = 'plain';
         }
-        
-        $text = implode(
-            array_map(function($versePart) use ($headingType) {
-                if ($versePart->type == VersePartType::POEM_LINE) {
-                    return $versePart->content . ' ';
-                } else if ($versePart->type == VersePartType::HEADING) {
-                    if ($headingType === 'none') {
-                        return '';
-                    } elseif ($headingType === 'markdown') {
-                        $hashes = str_repeat('#', max(1, $versePart->headingLevel));
-                        return "\n{$hashes} {$versePart->content}\n";
-                    } else {
-                        // plain or any other value
-                        return $versePart->content . ' ';
-                    }
+
+        $text = '';
+        foreach ($this->verseParts as $versePart) {
+            if ($versePart->type == VersePartType::POEM_LINE) {
+                $partText = $versePart->content . ' ';
+            } else if ($versePart->type == VersePartType::HEADING) {
+                if ($headingType === 'none') {
+                    $partText = '';
+                } elseif ($headingType === 'markdown') {
+                    $hashes = str_repeat('#', max(1, $versePart->headingLevel));
+                    $partText = "\n{$hashes} {$versePart->content}\n";
                 } else {
-                    return $versePart->content;
+                    // plain or any other value
+                    $partText = $versePart->content . ' ';
                 }
-            }, $this->verseParts));
+            } else {
+                $partText = $versePart->content;
+            }
+            if ($text !== '' && $partText !== '' && !preg_match('/\s$/u', $text) && !preg_match('/^\s/u', $partText)) {
+                $text .= ' ';
+            }
+            $text .= $partText;
+        }
         return $text;
     }
 
-    
     public function getCount() : int {
         return count($this->verseParts);
     }

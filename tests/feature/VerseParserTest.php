@@ -156,6 +156,23 @@ class VerseParserTest extends TestCase
         $this->assertStringNotContainsString("CSAPÁSASiralom", $verseData->getText());
     }
 
+    public function testGetTextSeparatesConsecutiveRecordsWithASpace(): void
+    {
+        $verseData = new VerseData(23, 1);
+        $verseData->verseParts = [
+            new VersePart($verseData, "<i>Dávid zsoltára.</i>", VersePartType::SIMPLE_TEXT, 0),
+            new VersePart($verseData, "Az Úr az én pásztorom,", VersePartType::POEM_LINE, 1),
+            new VersePart($verseData, "nincs is semmiben hiányom.", VersePartType::POEM_LINE, 2),
+            new VersePart($verseData, "Első bekezdés vége.", VersePartType::SIMPLE_TEXT, 3),
+            new VersePart($verseData, "Második bekezdés.", VersePartType::SIMPLE_TEXT, 4),
+        ];
+
+        $this->assertEquals(
+            "<i>Dávid zsoltára.</i> Az Úr az én pásztorom, nincs is semmiben hiányom. Első bekezdés vége. Második bekezdés.",
+            $verseData->getText()
+        );
+    }
+
     public function testGetTextOmitsHeadingsWhenRequested()
     {
         $verseData = new VerseData(1, 2);
