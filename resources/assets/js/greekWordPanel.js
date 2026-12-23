@@ -1,9 +1,18 @@
 /**
+ * The address of the explanation of a Greek or Hebrew word.
+ */
+export function wordExplanationUrl(word) {
+    const endpoint = word.classList.contains('hebrewWord') ? '/WLC/szo' : '/ai-greek';
+
+    return `${endpoint}/${word.dataset.usx}/${word.dataset.chapter}/${word.dataset.verse}/${word.dataset.i}`;
+}
+
+/**
  * Opens a slide-in panel (Bootstrap offcanvas) showing the meaning and explanation
- * of a Greek word when it is clicked in the Greek text or in the Greek search results.
+ * of a Greek or Hebrew word when it is clicked in the text or in the Greek search results.
  *
  * The panel content is the same as the inline explanation used in the verse popover,
- * served by the `/ai-greek/{usx}/{chapter}/{verse}/{i}` endpoint.
+ * served by the endpoint of `wordExplanationUrl`.
  */
 export function initGreekWordPanel() {
     const offcanvasEl = document.getElementById('greekWordOffcanvas');
@@ -21,7 +30,7 @@ export function initGreekWordPanel() {
         contentEl.innerHTML = '<div class="text-center p-3"><span class="spinner-border spinner-border-sm"></span></div>';
         offcanvas.show();
 
-        fetch(`/ai-greek/${word.dataset.usx}/${word.dataset.chapter}/${word.dataset.verse}/${word.dataset.i}`)
+        fetch(wordExplanationUrl(word))
             .then(response => response.json())
             .then(data => {
                 contentEl.innerHTML = data;

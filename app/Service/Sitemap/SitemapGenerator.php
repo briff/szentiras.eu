@@ -6,6 +6,7 @@ use SzentirasHu\Data\Entity\Book;
 use SzentirasHu\Data\Entity\Translation;
 use SzentirasHu\Data\Repository\TranslationRepository;
 use SzentirasHu\Models\GreekVerse;
+use SzentirasHu\Service\Hebrew\HebrewTextService;
 use SzentirasHu\Service\Text\BookService;
 
 class SitemapGenerator
@@ -44,7 +45,8 @@ class SitemapGenerator
 
     public function __construct(
         protected TranslationRepository $translationRepository,
-        protected BookService $bookService
+        protected BookService $bookService,
+        protected HebrewTextService $hebrewTextService,
     ) {
     }
 
@@ -61,6 +63,10 @@ class SitemapGenerator
             }
         }
 
+        if (config('hebrew.enabled')) {
+            array_push($locations, ...$this->hebrewLocations());
+        }
+
         $urls = '';
         foreach ($locations as $location) {
             $urls .= '  <url><loc>' . htmlspecialchars($this->absoluteUrl($location), ENT_XML1) . "</loc></url>\n";
@@ -70,6 +76,21 @@ class SitemapGenerator
             . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n"
             . $urls
             . '</urlset>' . "\n";
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function hebrewLocations(): array
+    {
+        $locations = ['/WLC', '/heber-szotar'];
+        foreach ($this->hebrewTextService->getBooks() as $book) {
+            foreach ($this->hebrewTextService->getChapters($book->usx_code) as $chapter) {
+                $locations[] = "/WLC/{$book->abbrev}{$chapter}";
+            }
+        }
+
+        return $locations;
     }
 
     /**

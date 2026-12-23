@@ -1,0 +1,43 @@
+{# Filters and pages the Greek and the Hebrew dictionary without reloading. Expects: filterUrl #}
+<script>
+    (function () {
+        const input = document.getElementById('dictionaryFilter');
+        const results = document.getElementById('dictionaryResults');
+        let timer = null;
+        let controller = null;
+
+        function load(page) {
+            if (controller) {
+                controller.abort();
+            }
+            controller = new AbortController();
+            const query = input.value.trim();
+            let url = '{{ filterUrl }}?q=' + encodeURIComponent(query);
+            if (page && page > 1) {
+                url += '&page=' + page;
+            }
+            fetch(url, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                signal: controller.signal
+            })
+                .then(response => response.text())
+                .then(html => { results.innerHTML = html; })
+                .catch(error => { if (error.name !== 'AbortError') { console.error(error); } });
+        }
+
+        input.addEventListener('input', function () {
+            clearTimeout(timer);
+            timer = setTimeout(() => load(1), 150);
+        });
+
+        results.addEventListener('click', function (event) {
+            const link = event.target.closest('a[data-page]');
+            if (!link) {
+                return;
+            }
+            event.preventDefault();
+            load(parseInt(link.getAttribute('data-page'), 10));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    })();
+</script>

@@ -1,0 +1,28 @@
+{# Previous / next pagination. Expects: paginator, pageUrl (the page number is appended to it) #}
+{% if paginator.hasPages() %}
+    <nav aria-label="Lapozás" class="mt-3">
+        <ul class="pagination justify-content-center mb-0">
+            {% if paginator.onFirstPage() %}
+                <li class="page-item disabled"><span class="page-link">Előző</span></li>
+            {% else %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ pageUrl ~ (paginator.currentPage() - 1) }}"
+                       data-page="{{ paginator.currentPage() - 1 }}">Előző</a>
+                </li>
+            {% endif %}
+
+            <li class="page-item disabled">
+                <span class="page-link">{{ paginator.currentPage() }} / {{ paginator.lastPage() }}</span>
+            </li>
+
+            {% if paginator.hasMorePages() %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ pageUrl ~ (paginator.currentPage() + 1) }}"
+                       data-page="{{ paginator.currentPage() + 1 }}">Következő</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">Következő</span></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}

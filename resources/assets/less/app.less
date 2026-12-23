@@ -1142,6 +1142,42 @@ div.illustration {
     }
 }
 
+/* Falls back to the first installed font that places the vowel points and accents well. */
+.hebrewText {
+    font-family: "SBL Hebrew", "Ezra SIL", "Taamey Frank CLM", "Noto Serif Hebrew", "Times New Roman", serif;
+    font-size: 1.35em;
+    line-height: 1.9;
+    unicode-bidi: isolate;
+
+    .ketiv {
+        opacity: 0.6;
+    }
+}
+
+.hebrewWordPanel .hebrewText {
+    line-height: 1.4;
+}
+
+.hebrewVerse {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 0.5rem;
+    font-size: var(--book-font-size);
+
+    .hebrewText {
+        flex: 1;
+        text-align: start;
+    }
+
+    .hebrewVerseNumber {
+        color: var(--muted-text-color);
+        font-size: 0.75em;
+        line-height: 3.2;
+        min-width: 1.5rem;
+        text-align: center;
+    }
+}
+
 .word-translation {
     font-family: var(--text-font);
     font-size: 0.7em;

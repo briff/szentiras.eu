@@ -1,0 +1,60 @@
+{% extends "layout" %}
+
+{% set pageTitle = 'Héber Ószövetség és héber–magyar szószedet' %}
+
+{% block canonical %}<link rel="canonical" href="{{ route('hebrewText.show') }}" />{% endblock %}
+
+{% block meta %}
+    {% include 'hebrewText.robots' %}
+    <meta property="og:url" content="{{ route('hebrewText.show') }}">
+    <meta property="og:title" content="{{ pageTitle }}">
+    <meta property="og:description" content="{{ teaser }}">
+    <meta property="og:image" content="{{ asset('img/biblia.jpg') }}">
+{% endblock %}
+
+{% block content %}
+
+    <h1 class="h2">Héber Ószövetség</h1>
+
+    <div class="card mb-2">
+        <div class="card-body">
+            <p class="lead">
+                Az Ószövetség eredeti, héber és arámi szövege azoknak, akik bibliai héberül tanulnak, vagy egy-egy
+                magyar fordítás mögé szeretnének nézni.
+            </p>
+            <p class="mb-1">
+                <i class="bi bi-info-circle"></i>
+                <strong>Bármelyik szóra kattintva</strong> megjelenik a szótári alakja, a jelentése és a nyelvtani
+                elemzése, külön az előtagoké és a ragoké is.
+            </p>
+            <p class="mb-3">
+                <i class="bi bi-info-circle"></i>
+                A héber szövegben a protokanonikus könyvek szerepelnek. A deuterokanonikus könyvek (Tób, Jud, 1–2Makk,
+                Bölcs, Sir, Bár), valamint Dániel és Eszter görög részei nem részei ennek a szövegforrásnak.
+            </p>
+            {% include 'hebrewText.sources' %}
+        </div>
+    </div>
+
+    <div class="card mb-2">
+        <div class="card-body">
+            <h5 class="card-title"><i class="bi bi-book"></i> Olvasás könyv szerint</h5>
+            <div class="d-flex flex-wrap gap-2">
+                {% for book in books %}
+                    <a href="{{ route('hebrewText.show', book.abbrev) }}" class="btn btn-sm btn-outline-primary" title="{{ book.name }}">{{ book.abbrev }}</a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-2">
+        <div class="card-body">
+            <h5 class="card-title"><i class="bi bi-journal-text"></i> Héber szótár</h5>
+            <p class="card-text">
+                Az Ószövetség szavai betűrendben: jelentés, magyarázat és előfordulások.
+            </p>
+            <a href="{{ route('hebrewDictionary.index') }}" class="btn btn-outline-primary btn-sm">Szótár megnyitása</a>
+        </div>
+    </div>
+
+{% endblock %}

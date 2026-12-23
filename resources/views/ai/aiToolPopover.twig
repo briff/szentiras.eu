@@ -64,6 +64,14 @@
           </div>
         </div>      
       {% endif %}
+      {% if hebrewText|default(null) %}
+        <div class="greekSection border-top pt-1">
+          <div class="hebrewText" dir="rtl" lang="he">{% include 'hebrewText.clickableHebrewText' with {'words': hebrewText, 'opensPanel': false} %}</div>
+          <div class="explanation">
+            <div class="ps-2"><i class="bi bi-lightbulb"></i> Kattints a héber szavakra a jelentésük megjelenítéséhez.</div>
+          </div>
+        </div>
+      {% endif %}
     </div>
     <div class="tab-pane scrollable-content" id="similar{{ gepi }}" role="tabpanel" aria-labelledby="similar-tab" tabindex="0">
       <div><a href="/{{ pureTexts[0].text }}/{{ pureText[0].reference }}">{{ pureTexts[0].reference }}</a>

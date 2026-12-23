@@ -27,6 +27,7 @@ export default defineConfig({
                 'resources/assets/js/pages/print.js',
                 'resources/assets/js/pages/search.js',
                 'resources/assets/js/pages/greekWord.js',
+                'resources/assets/js/pages/hebrewText.js',
             ],
             refresh: true,
         }),

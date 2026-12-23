@@ -1,0 +1,47 @@
+{% extends "layout" %}
+
+{% set pageTitle = hebrewWord.lemma ~ ' (' ~ hebrewWord.transliteration ~ ') – Héber szótár' %}
+
+{% block content %}
+
+    <h1 class="h4">
+        <span class="hebrewText" dir="rtl" lang="he">{{ hebrewWord.lemma }}</span>
+        ({{ hebrewWord.transliteration }})
+        {% if hebrewWord.language == 'arc' %}<span class="badge text-bg-light">arámi</span>{% endif %}
+        <span class="badge text-bg-primary">{{ hebrewVerses.total() }} vers</span>
+    </h1>
+    <div class="card pureText mb-2">
+        <div class="card-body">
+            {% if hebrewWord.meanings is not empty %}
+                <i class="bi bi-robot text-secondary" data-bs-toggle="tooltip" title="MI által generált tartalom"></i> {{ hebrewWord.paradigm }}
+                {% for meaning in hebrewWord.meanings %}
+                    {{ loop.index }}.&nbsp;<b>{{ meaning.meaning }}</b> {{ meaning.explanation }}
+                {% endfor %}
+                {% if hebrewWord.etymology %}<i class="bi bi-tree-fill text-success"></i> {{ hebrewWord.etymology }}{% endif %}
+                {% if hebrewWord.notes %}<i class="bi bi-sticky-fill text-warning"></i> {{ hebrewWord.notes }}{% endif %}
+            {% elseif hebrewWord.gloss %}
+                {% include 'hebrewText.gloss' %}
+            {% endif %}
+        </div>
+    </div>
+    <p class="small"><a href="{{ route('hebrewDictionary.index') }}"><i class="bi bi-journal-text"></i> Héber szótár</a></p>
+
+    {% for occurrence in occurrences %}
+        <blockquote class="mb-3">
+            <div class="d-flex justify-content-between align-items-baseline gap-2">
+                <a href="{{ route('hebrewText.show', occurrence.reference|replace({' ': ''})) }}" class="label text-nowrap">{{ occurrence.reference }}</a>
+                <div class="hebrewText flex-grow-1" dir="rtl" lang="he">{% include 'hebrewText.clickableHebrewText' with {'words': occurrence.words, 'marked': occurrence.marked} %}</div>
+            </div>
+            {% if occurrence.translated and occurrence.translated.text %}
+                <div class="pureText"><a href="/{{ translation.abbrev }}/{{ occurrence.translated.reference }}"><span class="label">{{ translation.abbrev }} {{ occurrence.translated.reference }}</span></a> {{ occurrence.translated.text }}</div>
+            {% endif %}
+        </blockquote>
+    {% endfor %}
+
+    {% include 'partials.simplePagination' with {'paginator': hebrewVerses, 'pageUrl': route('hebrewDictionary.show', hebrewWord.strong) ~ '?page='} %}
+
+    {% include 'greekText.greekWordOffcanvas' with {'wordPanelTitle': 'Héber szó', 'wordPanelLang': 'hu'} %}
+
+{% endblock %}
+
+{% set js=['pages/greekWord'] %}

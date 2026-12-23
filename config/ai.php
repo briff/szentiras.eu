@@ -1,5 +1,38 @@
 <?php
 
+$dictionaryEntrySchema = [
+    'type' => 'object',
+    'additionalProperties' => false,
+    'properties' => [
+        'word' => [
+            'type' => 'string',
+        ],
+        'meanings' => [
+            'type' => 'array',
+            'items' => [
+                'type' => 'object',
+                'additionalProperties' => false,
+                'properties' => [
+                    'meaning' => [
+                        'type' => 'string',
+                    ],
+                    'explanation' => [
+                        'type' => 'string',
+                    ],
+                ],
+                'required' => ['meaning', 'explanation'],
+            ],
+        ],
+        'etymology' => [
+            'type' => 'string',
+        ],
+        'notes' => [
+            'type' => 'string',
+        ],
+    ],
+    'required' => ['word', 'meanings', 'etymology', 'notes'],
+];
+
 return [
     // Provider definitions
     'providers' => [
@@ -83,38 +116,27 @@ return [
             'response_format'   => [
                 'type' => 'json_schema',
                 'name' => 'greek_word_translation',
-                'schema' => [
-                    'type' => 'object',
-                    'additionalProperties' => false,
-                    'properties' => [
-                        'word' => [
-                            'type' => 'string',
-                        ],
-                        'meanings' => [
-                            'type' => 'array',
-                            'items' => [
-                                'type' => 'object',
-                                'additionalProperties' => false,
-                                'properties' => [
-                                    'meaning' => [
-                                        'type' => 'string',
-                                    ],
-                                    'explanation' => [
-                                        'type' => 'string',
-                                    ],
-                                ],
-                                'required' => ['meaning', 'explanation'],
-                            ],
-                        ],
-                        'etymology' => [
-                            'type' => 'string',
-                        ],
-                        'notes' => [
-                            'type' => 'string',
-                        ],
-                    ],
-                    'required' => ['word', 'meanings', 'etymology', 'notes'],
-                ],
+                'schema' => $dictionaryEntrySchema,
+            ],
+        ],
+        'hebrew_word_translation' => [
+            'provider'          => env('AI_HEBREW_WORD_PROVIDER', 'openai'),
+            'api_key'           => env('AI_HEBREW_WORD_API_KEY', env('AI_STRONG_WORD_API_KEY', env('AI_COMMENTARY_API_KEY'))),
+            'organization'      => env('AI_HEBREW_WORD_ORGANIZATION', env('AI_STRONG_WORD_ORGANIZATION', env('AI_COMMENTARY_ORGANIZATION'))),
+            'endpoint'          => env('AI_HEBREW_WORD_ENDPOINT', env('AI_STRONG_WORD_ENDPOINT', env('AI_COMMENTARY_ENDPOINT'))),
+            'model'             => env('AI_HEBREW_WORD_MODEL', env('AI_STRONG_WORD_MODEL', 'gpt-5.5')),
+            'temperature'       => env('AI_HEBREW_WORD_TEMPERATURE', 0.7),
+            'max_output_tokens' => env('AI_HEBREW_WORD_MAX_OUTPUT_TOKENS', 4096),
+            'timeout'           => env('AI_HEBREW_WORD_TIMEOUT', 480),
+            'verbosity'         => env('AI_HEBREW_WORD_VERBOSITY', 'medium'),
+            'reasoning_effort'  => env('AI_HEBREW_WORD_REASONING_EFFORT', 'medium'),
+            'store'             => env('AI_HEBREW_WORD_STORE', false),
+            'system_prompt'     => resource_path('prompts/hebrew_word_translation_system.md'),
+            'user_prompt'       => resource_path('prompts/hebrew_word_translation_user.md'),
+            'response_format'   => [
+                'type' => 'json_schema',
+                'name' => 'hebrew_word_translation',
+                'schema' => $dictionaryEntrySchema,
             ],
         ],
     ],

@@ -1,6 +1,6 @@
 import initPdfModal from '../pdfDialog.js';
 import { VerseCardDialog } from '../verseCardDialog.js';
-import { initGreekWordPanel } from '../greekWordPanel.js';
+import { initGreekWordPanel, wordExplanationUrl } from '../greekWordPanel.js';
 import { setVerseAnalysisVisibility } from '../verseAnalysis.js';
 import { initReadAloud } from '../readAloud.js';
 
@@ -252,21 +252,22 @@ const initToggler = function () {
                             [...greekWords].map(greekWord => {
                                 greekWord.addEventListener("click", (event) => {
                                     const span = event.target;
-                                    $(span).parent().find('.greekWord').removeClass('mark');
+                                    const section = $(span).closest('.greekSection');
+                                    section.find('.greekWord').removeClass('mark');
                                     $(span).addClass('mark');
-                                    $(span).parent().find('.explanation').html('<span class="spinner-border spinner-border-sm"></span>');
-                                    fetch(`/ai-greek/${span.getAttribute("data-usx")}/${span.getAttribute("data-chapter")}/${span.getAttribute("data-verse")}/${span.getAttribute("data-i")}`)
+                                    section.find('.explanation').html('<span class="spinner-border spinner-border-sm"></span>');
+                                    fetch(wordExplanationUrl(span))
                                         .then(response => response.json())
                                         .then(data => {
-                                            $(span).parent().find('.explanation').html(data);
-                                            const tooltipTriggerList = $(span).parent().find('.explanation')[0].querySelectorAll("[data-bs-toggle='tooltip']");
+                                            section.find('.explanation').html(data);
+                                            const tooltipTriggerList = section.find('.explanation')[0].querySelectorAll("[data-bs-toggle='tooltip']");
                                             const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
-                                            $(span).parent().find('a.find-all').on('click', (event) => {
+                                            section.find('a.find-all').on('click', (event) => {
                                                 $('#interstitial').show();
                                             });
                                         })
                                         .catch((e) => {
-                                            $(span).parent().find('.explanation').html('');
+                                            section.find('.explanation').html('');
                                         });
 
                                 });

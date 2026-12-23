@@ -25,30 +25,4 @@
     {% endif %}
 </div>
 
-{% if strongWords.hasPages() %}
-    <nav aria-label="Lapozás" class="mt-3">
-        <ul class="pagination justify-content-center mb-0">
-            {% if strongWords.onFirstPage() %}
-                <li class="page-item disabled"><span class="page-link">Előző</span></li>
-            {% else %}
-                <li class="page-item">
-                    <a class="page-link" href="{{ listUrl ~ '&page=' ~ (strongWords.currentPage() - 1) }}"
-                       data-page="{{ strongWords.currentPage() - 1 }}">Előző</a>
-                </li>
-            {% endif %}
-
-            <li class="page-item disabled">
-                <span class="page-link">{{ strongWords.currentPage() }} / {{ strongWords.lastPage() }}</span>
-            </li>
-
-            {% if strongWords.hasMorePages() %}
-                <li class="page-item">
-                    <a class="page-link" href="{{ listUrl ~ '&page=' ~ (strongWords.currentPage() + 1) }}"
-                       data-page="{{ strongWords.currentPage() + 1 }}">Következő</a>
-                </li>
-            {% else %}
-                <li class="page-item disabled"><span class="page-link">Következő</span></li>
-            {% endif %}
-        </ul>
-    </nav>
-{% endif %}
+{% include 'partials.simplePagination' with {'paginator': strongWords, 'pageUrl': listUrl ~ '&page='} %}

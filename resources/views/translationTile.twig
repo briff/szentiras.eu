@@ -46,6 +46,12 @@
                             <span>Görög Újszövetségi Szentírás</span>
                             <i class="bi-arrow-right" style="color: #a09890;"></i>
                         </a>
+                        {% if config_get('hebrew.enabled') %}
+                        <a href="{{ route('hebrewText.show') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" style="background-color: #fdfcfb; border-color: #e8e3dd; color: #4a5568;">
+                            <span>Héber Ószövetségi Szentírás</span>
+                            <i class="bi-arrow-right" style="color: #a09890;"></i>
+                        </a>
+                        {% endif %}
                     <!-- Add more non-Hungarian translations here if available -->
                 </div>
             </div>

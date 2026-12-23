@@ -1,0 +1,27 @@
+{% set listUrl = route('hebrewDictionary.index') ~ '?q=' ~ filter|url_encode %}
+
+<div class="list-group">
+    {% for hebrewWord in hebrewWords %}
+        <a href="{{ route('hebrewDictionary.show', hebrewWord.strong) }}" class="list-group-item list-group-item-action">
+            <div class="d-flex justify-content-between align-items-baseline">
+                <span>
+                    <span class="hebrewText fw-bold" dir="rtl" lang="he">{{ hebrewWord.lemma }}</span>
+                    <span class="text-muted ms-1">({{ hebrewWord.transliteration }})</span>
+                    {% if hebrewWord.language == 'arc' %}<span class="badge text-bg-light">arámi</span>{% endif %}
+                </span>
+                <span class="badge text-bg-light" title="Ennyi ószövetségi versben fordul elő">{{ hebrewWord.verse_count }}×</span>
+            </div>
+            <div class="small text-body-secondary">
+                {% if hebrewWord.meanings is not empty %}
+                    {{ hebrewWord.meanings|map(m => m.meaning)|join(', ') }}
+                {% elseif hebrewWord.gloss %}
+                    angolul: <em lang="en">{{ hebrewWord.gloss }}</em>
+                {% endif %}
+            </div>
+        </a>
+    {% else %}
+        <div class="list-group-item text-muted">Nincs a szűrésnek megfelelő szó.</div>
+    {% endfor %}
+</div>
+
+{% include 'partials.simplePagination' with {'paginator': hebrewWords, 'pageUrl': listUrl ~ '&page='} %}

@@ -1,0 +1,4 @@
+{# Keeps the Hebrew pages out of the search engines until they are switched on. #}
+{% if not config_get('hebrew.enabled') %}
+    <meta name="robots" content="noindex">
+{% endif %}

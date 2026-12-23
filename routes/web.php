@@ -7,6 +7,8 @@ use SzentirasHu\Http\Controllers\Auth\AnonymousIdController;
 use SzentirasHu\Http\Controllers\Display\GreekDictionaryController;
 use SzentirasHu\Http\Controllers\Display\GreekTextController;
 use SzentirasHu\Http\Controllers\Display\GreekVerseAnalysisController;
+use SzentirasHu\Http\Controllers\Display\HebrewDictionaryController;
+use SzentirasHu\Http\Controllers\Display\HebrewTextController;
 use SzentirasHu\Http\Controllers\Display\TextDisplayController;
 use SzentirasHu\Http\Controllers\Editor\AnonymousIdEditorController;
 use SzentirasHu\Http\Controllers\Editor\ApiKeyController;
@@ -303,6 +305,15 @@ Route::get('/GNT/verse-analysis/{gepi}', GreekVerseAnalysisController::class)
     ->name('greekVerseAnalysis.show')
     ->where('gepi', '[A-Z0-9]{3}_\d+_\d+');
 Route::get('/GNT/{reference?}', [GreekTextController::class, 'show'])->middleware('cacheable')->where('reference', '[^/]+');
+
+Route::get('/heber-szotar', [HebrewDictionaryController::class, 'index'])->name('hebrewDictionary.index');
+Route::get('/heber-szotar/filter', [HebrewDictionaryController::class, 'filter'])->name('hebrewDictionary.filter')->middleware('noindex');
+Route::get('/heber-szotar/{hebrewWord}', [HebrewDictionaryController::class, 'show'])->name('hebrewDictionary.show')->middleware('noindex')
+    ->where('hebrewWord', '\d+[a-z]?');
+
+Route::get('/WLC/szo/{usxCode}/{chapter}/{verse}/{i}', [HebrewTextController::class, 'word'])->name('hebrewText.word')->middleware('noindex')
+    ->where(['usxCode' => '[A-Z0-9]{3}', 'chapter' => '\d{1,3}', 'verse' => '\d{1,3}', 'i' => '\d{1,3}']);
+Route::get('/WLC/{reference?}', [HebrewTextController::class, 'show'])->name('hebrewText.show')->middleware('cacheable')->where('reference', '[^/]+');
 
 /** UF is superseded by RUF (issue #71) */
 Route::get('/{UF_ABBREV}/{REFERENCE?}', fn (Request $request) => redirect(preg_replace('#^/uf#i', '/RUF', $request->getRequestUri()), 301))

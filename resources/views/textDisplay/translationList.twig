@@ -28,12 +28,29 @@ A honlapon megjelenített újszövetségi görög szöveghez a következőket ha
 
 - az OpenGNT projekt CC licenszű munkája, amely az NA28-hoz képest mintegy 60 különbséget tartalmaz. [Ezek ide kattintva láthatók.](https://github.com/eliranwong/OpenGNT/blob/master/mapping_BGB/compare_OGNT_NA28/diff_main.tsv)
 - A szószedetet a STEPBible Strong szótára alapján MI modell segítségével készítettük, ezért számos hiba lehet benne, a visszajelzéseket megköszönjük.
+{% if config_get('hebrew.enabled') %}
+
+#### A héber szövegforrás
+
+A honlapon megjelenített ószövetségi [héber szöveghez](/WLC) a következőket használtuk:
+
+- A Westminster Leningrad Codex közkincs. A szavak szótári és nyelvtani elemzése az Open Scriptures Hebrew Bible munkája, a mi megjelenítésünkhöz magyarítottuk.
+- A szószedetet az Open Scriptures héber lexikona alapján MI modell segítségével készítjük, ezért hibák lehetnek benne, a visszajelzéseket megköszönjük.
+{% endif %}
 
 #### CC licenszek
 
 ##### OpenGNT
 <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/"><img alt="Creative Commons Licence" style="border-width:0" src="https://i.creativecommons.org/l/by-sa/4.0/88x31.png" /></a><br /><span xmlns:dct="http://purl.org/dc/terms/" property="dct:title">Open Greek New Testament Project</span> by <a xmlns:cc="http://creativecommons.org/ns#" href="https://marvel.bible" property="cc:attributionName" rel="cc:attributionURL">Eliran Wong</a> is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.<br />Based on a work at <a xmlns:dct="http://purl.org/dc/terms/" href="https://github.com/eliranwong/OpenGNT" rel="dct:source">https://github.com/eliranwong/OpenGNT</a>.<br>Online Readers are available at <a href='https://marvel.bible'>https://Marvel.Bible</a> and <a href='https://OpenGNT.com'>https://OpenGNT.com</a>.<br />Permissions beyond the scope of this license may be available at <a xmlns:cc="http://creativecommons.org/ns#" href="https://marvel.bible/contact/contactform.php" rel="cc:morePermissions">https://marvel.bible/contact/contactform.php</a>.
 
+{% if config_get('hebrew.enabled') %}
+##### Open Scriptures Hebrew Bible
+CC BY 4.0. Original work of the Open Scriptures Hebrew Bible available at [https://github.com/openscriptures/morphhb](https://github.com/openscriptures/morphhb)
+
+##### Open Scriptures Hebrew Lexicon
+CC BY 4.0 [https://github.com/openscriptures/HebrewLexicon](https://github.com/openscriptures/HebrewLexicon)
+
+{% endif %}
 ##### STEPBible
 CC BY 4.0 [www.STEPBible.org](https://www.STEPBible.org)
 

@@ -1,0 +1,112 @@
+{% extends "layout" %}
+
+{% set pageTitle = book.name ~ ' ' ~ currentChapter ~ '. fejezet – Héber Ószövetség' %}
+{% set chapterUrl = route('hebrewText.show', book.abbrev ~ currentChapter) %}
+{% set compareQuery = compareTranslation ? '?compare=' ~ compareTranslation.abbrev : '' %}
+
+{% macro chapterLink(book, chapter, compareQuery, label) %}
+    {% if chapter is not null %}
+        <a class="btn btn-sm btn-outline-primary" href="{{ route('hebrewText.show', book.abbrev ~ chapter) }}{{ compareQuery }}">{{ label|raw }}</a>
+    {% else %}
+        <span class="btn btn-sm btn-outline-primary disabled">{{ label|raw }}</span>
+    {% endif %}
+{% endmacro %}
+
+{% block canonical %}<link rel="canonical" href="{{ chapterUrl }}" />{% endblock %}
+
+{% block meta %}
+    {% include 'hebrewText.robots' %}
+    <meta property="og:url" content="{{ chapterUrl }}">
+    <meta property="og:title" content="{{ pageTitle }}">
+    <meta property="og:description" content="{{ teaser }}">
+    <meta property="og:image" content="{{ asset('img/biblia.jpg') }}">
+{% endblock %}
+
+{% block content %}
+
+    <h1 class="h2">Héber Ószövetség</h1>
+
+    <div class="card mb-2">
+        <div class="card-body text-center">
+            {% for otherBook in books %}
+                {%- if otherBook.usx_code == book.usx_code %}<b>{{ otherBook.abbrev }}</b>{% else %}<a href="{{ route('hebrewText.show', otherBook.abbrev) }}" class="minilink">{{ otherBook.abbrev }}</a>{% endif %}
+                {%- if not loop.last %} ◦ {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card mb-2">
+        <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                {{ _self.chapterLink(book, previousChapter, compareQuery, '<i class="bi bi-chevron-left"></i> Előző') }}
+                <span class="fw-bold">{{ book.abbrev }} {{ currentChapter }}</span>
+                {{ _self.chapterLink(book, nextChapter, compareQuery, 'Következő <i class="bi bi-chevron-right"></i>') }}
+            </div>
+            <div class="d-flex flex-wrap gap-1 justify-content-center">
+                {% for chapter in chapters %}
+                    {% if chapter == currentChapter %}
+                        <span class="btn btn-sm btn-primary disabled">{{ chapter }}</span>
+                    {% else %}
+                        <a class="btn btn-sm btn-outline-secondary" href="{{ route('hebrewText.show', book.abbrev ~ chapter) }}{{ compareQuery }}">{{ chapter }}</a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <hr class="my-2">
+            <div class="d-flex flex-wrap align-items-center justify-content-center gap-2">
+                {% if compareTranslations is not empty %}
+                    <span class="text-muted small"><i class="bi bi-columns-gap"></i> Párhuzamos olvasás fordítással:</span>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-sm {{ compareTranslation ? 'btn-primary' : 'btn-outline-primary' }} dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            {{ compareTranslation ? compareTranslation.abbrev : 'Fordítás választása' }}
+                        </button>
+                        <ul class="dropdown-menu">
+                            {% for translation in compareTranslations %}
+                                <li><a class="dropdown-item{{ compareTranslation and compareTranslation.abbrev == translation.abbrev ? ' active' : '' }}" href="{{ chapterUrl }}?compare={{ translation.abbrev }}">{{ translation.name }} ({{ translation.abbrev }})</a></li>
+                            {% endfor %}
+                            {% if compareTranslation %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ chapterUrl }}"><i class="bi bi-x"></i> Bezárás</a></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                {% endif %}
+                <a href="{{ route('hebrewDictionary.index') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-journal-text"></i> Héber szótár</a>
+            </div>
+        </div>
+    </div>
+
+    <p class="small text-body-secondary mb-2"><i class="bi bi-lightbulb"></i> Kattints egy héber szóra a jelentése és a nyelvtani elemzése megjelenítéséhez.</p>
+
+    {% if compareTranslation %}
+        <div class="compareGridHeader">
+            <div class="compareGridHeaderCell">Héber</div>
+            <div class="compareGridHeaderCell">{{ compareTranslation.name }}</div>
+        </div>
+    {% endif %}
+    <div class="{{ compareTranslation ? 'compareGrid' : 'hebrewChapter' }}">
+        {% for hebrewVerse in hebrewVerses %}
+            <div id="v_{{ hebrewVerse.gepi }}" class="hebrewVerse{{ compareTranslation ? ' compareCell' : '' }}{{ hebrewVerse.gepi in highlightedGepis ? ' mark' : '' }}">
+                <span class="hebrewVerseNumber">{{ hebrewVerse.verse }}</span>
+                <div class="hebrewText" dir="rtl" lang="he">{% include 'hebrewText.clickableHebrewText' with {'words': hebrewVerse.annotatedWords()} %}</div>
+            </div>
+            {% if compareTranslation %}
+                {% set translated = translatedVerses[hebrewVerse.verse] ?? null %}
+                <div class="compareCell compareCol-secondary">
+                    {% if translated %}<sup class="text-body-secondary">{{ translated.verse }}</sup> <span class="pureText">{{ translated.text }}</span>{% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    {% include 'greekText.greekWordOffcanvas' with {'wordPanelTitle': 'Héber szó', 'wordPanelLang': 'hu'} %}
+
+    <div class="d-flex align-items-center justify-content-between my-3">
+        {{ _self.chapterLink(book, previousChapter, compareQuery, '<i class="bi bi-chevron-left"></i> Előző') }}
+        {{ _self.chapterLink(book, nextChapter, compareQuery, 'Következő <i class="bi bi-chevron-right"></i>') }}
+    </div>
+
+    {% include 'hebrewText.sources' %}
+
+{% endblock %}
+
+{% set js=['pages/hebrewText'] %}

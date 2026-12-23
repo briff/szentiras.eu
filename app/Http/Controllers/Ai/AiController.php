@@ -11,6 +11,7 @@ use SzentirasHu\Models\DictionaryEntry;
 use SzentirasHu\Models\DictionaryMeaning;
 use SzentirasHu\Models\GreekVerse;
 use SzentirasHu\Models\StrongWord;
+use SzentirasHu\Service\Hebrew\HebrewTextService;
 use SzentirasHu\Service\Reference\CanonicalReference;
 use SzentirasHu\Service\Reference\ReferenceService;
 use SzentirasHu\Service\Search\SemanticSearchService;
@@ -29,7 +30,8 @@ class AiController extends Controller
         protected TranslationService $translationService,
         protected ReferenceService $referenceService,
         protected BookService $bookService,
-        protected MorphologyService $morphologyService
+        protected MorphologyService $morphologyService,
+        protected HebrewTextService $hebrewTextService
     ) {}
 
     public function getAiToolPopover($translationAbbrev, $reference)
@@ -46,6 +48,7 @@ class AiController extends Controller
         } else {
             $annotatedGreekText = null;
         }
+        $hebrewVerse = config('hebrew.enabled') ? $this->hebrewTextService->findVerseByGepi($translationAbbrev, $gepi) : null;
         $vector1 = $this->semanticSearchService->retrieveVector($canonicalReference->toString(), $translationAbbrev);
         if ($vector1 && $greekVector) {
             $greekSimilarity = $this->semanticSearchService->calculateSimilarity($vector1, $greekVector);
@@ -147,7 +150,7 @@ class AiController extends Controller
             }
         }
 
-        $view = view("ai.aiToolPopover", ['pureTexts' => $pureTexts, 'similarsOT' => $similarsOT, 'similarsNT' => $similarsNT, 'greekText' => $annotatedGreekText, 'greekSimilarity' => $greekSimilarity, 'gepi' => $gepi])->render();
+        $view = view("ai.aiToolPopover", ['pureTexts' => $pureTexts, 'similarsOT' => $similarsOT, 'similarsNT' => $similarsNT, 'greekText' => $annotatedGreekText, 'hebrewText' => $hebrewVerse?->annotatedWords(), 'greekSimilarity' => $greekSimilarity, 'gepi' => $gepi])->render();
         return response()->json($view);
     }
 

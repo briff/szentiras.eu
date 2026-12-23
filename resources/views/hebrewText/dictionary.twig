@@ -1,0 +1,45 @@
+{% extends "layout" %}
+
+{% set pageTitle = 'Héber szótár | Szentírás' %}
+
+{% block canonical %}<link rel="canonical" href="{{ route('hebrewDictionary.index') }}" />{% endblock %}
+
+{% block meta %}
+    {% include 'hebrewText.robots' %}
+    <meta property="og:url" content="{{ route('hebrewDictionary.index') }}">
+    <meta property="og:title" content="{{ pageTitle }}">
+    <meta property="og:description" content="{{ teaser }}">
+    <meta property="og:image" content="{{ asset('img/biblia.jpg') }}">
+{% endblock %}
+
+{% block content %}
+
+    <h1 class="h2">Héber szótár</h1>
+
+    <p class="text-body-secondary">
+        Az Ószövetség héber és arámi szavai betűrendben. Gépelve azonnal szűrhetsz a listában:
+        kereshetsz latin átírásra (pl. <em>shalom</em>), héber betűkkel (pl. <span lang="he" dir="rtl">שלום</span>)
+        vagy magyar jelentésre is (pl. <em>béke</em>).
+        Egy szóra kattintva megjelenik a jelentése, magyarázata és ószövetségi előfordulásainak felsorolása.
+        <span class="text-muted">A szótárat folyamatosan bővítjük.</span>
+    </p>
+
+    {% include 'hebrewText.sources' %}
+
+    <div class="input-group mb-3">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" id="dictionaryFilter" class="form-control" autocomplete="off"
+               value="{{ filter }}"
+               placeholder="Latin átírás, héber szó vagy magyar jelentés…"
+               aria-label="Szűrés latin átírás, héber szó vagy jelentés szerint">
+    </div>
+
+    <div id="dictionaryResults">
+        {% include 'hebrewText.dictionaryRows' %}
+    </div>
+
+{% endblock %}
+
+{% block script %}
+{% include 'partials.dictionaryFilterScript' with {'filterUrl': route('hebrewDictionary.filter', [], false)} %}
+{% endblock %}
